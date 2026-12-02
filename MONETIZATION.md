@@ -1,0 +1,15 @@
+# Monetization
+
+The manifest leaves payments disabled. The game has no purchasable item, checkout UI or fulfillment endpoint. Cosmetics have their own presentation path and do not enter the score calculation. Once eligibility and app approval are verified, a future release can define fixed-price durable cosmetic SKUs in the Devvit product catalog, invoke the SDK checkout, and use the official fulfillment and refund callbacks to update order-ID-keyed entitlements. Sandbox testing, order reconciliation, refund handling, and app and product review are release gates.
+
+## Reddit Developer Funds
+
+As checked on December 2, 2026, the H2 program runs August 1 through December 31, 2026. It requires Reddit earning eligibility and enrollment, app review, original work, policy compliance, and qualifying engagement or installations. Generally, three apps per developer can qualify unless Reddit approves an exemption. A Daily Qualified Engager is a unique signed-in user on an eligible day in a community with at least 300 weekly active users on eligible content. A qualified install also needs an eligible community with at least 300 weekly active users. Inauthentic activity is excluded.
+
+The published one-time DQE tier is $4,000 at 5,000 qualified engagers on a rolling seven-day average, subject to the previous-program restriction. The published install tiers at 50, 250, and 1,000 qualify for $500, $1,000, and $2,000 respectively, with the threshold maintained for seven consecutive days. Recurring funds require applying after Tier 1. Reddit uses the prior month's average DQE. Its examples interpolate from $0 at 5,000 to $5,000 at 50,000 and $25,000 at 1,000,000. The written second-band expression omits a $5,000 base implied by its examples, so confirm the operative calculation with Reddit. Internal opens and retention reports do not measure the official metric. [H2 2026 terms](https://support.reddithelp.com/hc/en-us/articles/50860336905108-Reddit-Developer-Funds-H2-2026-Terms)
+
+## India and Gold
+
+Reddit lists India in its supported earning countries. Actual eligibility depends on account standing, participation requirements, and enrollment. Verification runs through Persona and can require government ID or a selfie check. Stripe handles payout onboarding and payments. Follow current account prompts for tax information and settlement details. Reddit Help currently states a $2.25 plus 0.25% Stripe fee per payout. No owner account or payout eligibility was verified. [Earning money on Reddit](https://support.reddithelp.com/hc/en-us/articles/37760672112660-Earning-money-on-Reddit)
+
+Reddit Gold uses supported preset prices. Production purchases require an approved payments-enabled version and reviewed products. Use Reddit's current payout documentation for Gold earnings and region-specific rules. Developer Funds and in-app purchase proceeds are separate programs. [Payments overview](https://developers.reddit.com/docs/earn-money/payments/payments_overview) · [Add payments](https://developers.reddit.com/docs/earn-money/payments/payments_add)

@@ -1,0 +1,27 @@
+{
+  "name": "last-city-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node src/server/local.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "playtest": "devvit playtest",
+    "test:devvit": "vitest run tests/devvit.integration.test.js",
+    "test:browser": "node scripts/browser-check.mjs"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6"
+  },
+  "devDependencies": {
+    "@devvit/test": "0.15.6",
+    "devvit": "0.15.6",
+    "esbuild": "^0.27.0",
+    "playwright-core": "^1.59.0",
+    "vitest": "5.1.2"
+  }
+}

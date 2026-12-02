@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a111b"><title>LAST CITY — Daily Crisis</title><link rel="stylesheet" href="./style.css"></head><body>
+<header class="top"><div class="top-inner"><a class="brand" href="./" aria-label="Last City home"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M4 12 15 6l11 6v9l-11 6-11-6zM4 12l11 6 11-6M15 18v9M10 10l11 6m-1-7-11 6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg></span><span>LAST CITY<small>ONE CITY. EVERY DECISION MATTERS.</small></span></a><button class="mute" id="mute" aria-pressed="false" title="Sound settings"></button></div></header>
+<main class="shell">
+<nav class="mode-nav" aria-label="Game modes" id="modes"></nav>
+<section class="intro"><div><div id="brief-meta" class="eyebrow"><span class="signal"></span> DAILY CRISIS</div><h1 id="title">The Blackout</h1><p id="brief">Restore essential services with limited energy.</p></div><div class="reset"><span>DAILY RESET</span><strong id="countdown">--:--:--</strong><small>UTC</small></div></section>
+<div class="play-grid">
+ <section class="board" aria-label="City map"><div class="board-top"><div class="board-title"><span class="crosshair">⌖</span><div><b>BUTTERFLY GRID</b><small id="district"></small></div></div><span class="map-key"><i></i> ONLINE <i></i> OFFLINE</span></div><div id="map" class="map"></div><div class="board-bottom"><span>SELECT A BUILDING TO INSPECT</span><span id="weather"></span></div></section>
+ <aside class="side" id="side" aria-label="Recovery controls"></aside>
+</div>
+<section class="service-panel" aria-labelledby="sites-label"><div class="section-head"><h2 id="sites-label">City services</h2><div id="service-legend"></div></div><div class="site-list" id="sites"></div></section>
+<footer class="footer"><span>LAST CITY / MERIDIAN OPERATIONS</span><span class="footer-actions"><button id="appearance" type="button">City appearance</button><button id="operations" type="button">Moderator controls</button></span></footer>
+</main>
+<div id="notice" role="status" aria-live="polite"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script type="module" src="./main.mjs"></script>
+</body></html>

@@ -1,0 +1,7 @@
+# Security
+
+- Official submissions use Reddit's server-side identity and the current UTC mission ID and seed. The server accepts unique building IDs, validates each cost and recalculates capacity and merit. Client-supplied scores and account names have no authority.
+- One transactional result per profile and UTC day makes retries idempotent. Sorted-set scores derive from persisted results and rewards are awarded in the same transaction. Load and failure behavior against Reddit's managed Redis requires a private playtest.
+- HTTP mutations require JSON, cap request bodies and use per-account minute buckets for ranked submissions, challenge shares, votes and analytics events. The service has no arbitrary fetch URLs or free-text fields for publishing. The app account posts only in its current subreddit after permission verification or an explicit scheduler opt-in.
+- Devvit manages authentication, and the adapter verifies current subreddit moderator membership before administrative actions. No credentials belong in this repository. Monitor prior successful ranks for suspicious patterns. Deterministic public gameplay can be solved by automation and is not a proof of human play. Reddit's official eligibility systems are independent.
+- A posting claim is acquired before publishing. A transport failure can consume the day's claim, because retrying an ambiguous outcome could create a duplicate. Check the subreddit before taking further action. The existing evergreen post continues through scheduler delays.

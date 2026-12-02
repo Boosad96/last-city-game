@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "last-city-game",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {"entry":"splash.html"},
+      "game": {"entry":"index.html"}
+    }
+  },
+  "server": {"dir":"dist/server","entry":"index.cjs"},
+  "permissions":{"redis":true,"reddit":{"enable":true,"scope":"moderator"},"http":{"enable":false}},
+  "menu":{"items":[{"label":"Publish LAST CITY","description":"Publish the daily crisis hub","location":"subreddit","forUserType":"moderator","endpoint":"/internal/publish"}]},
+  "scheduler":{"tasks":{"rotate":{"endpoint":"/internal/daily","cron":"5 0 * * *"}}},
+  "marketingAssets":{"icon":"assets/icon.png"},
+  "scripts":{"build":"npm run build"}
+}

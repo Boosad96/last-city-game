@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#0a1421"/>
+<path fill="#142638" stroke="#355169" stroke-width="4" d="M512 90 926 328 926 705 512 944 98 705 98 328Z"/>
+<path fill="#263d51" stroke="#7b9baa" stroke-width="6" d="m204 610 309-177 308 177-308 180z"/>
+<path fill="#182a3a" stroke="#5b778a" stroke-width="6" d="M204 610v65l309 180v-65zm617 0v65L513 855v-65z"/>
+<path fill="#4a5e70" stroke="#91a9b6" stroke-width="7" d="m363 406 148-85 152 87-150 87z"/>
+<path fill="#263d51" stroke="#91a9b6" stroke-width="7" d="M363 406v219l150 87V495zm300 2v218l-150 86V495z"/>
+<path fill="#516777" stroke="#91a9b6" stroke-width="7" d="m409 327 101-58 102 58-101 59zm0 0v81l102 59v-81zm203 0v82l-101 58v-81z"/>
+<path stroke="#64e6eb" stroke-width="10" d="m389 470 94 54m-94 2 94 54m-94 2 94 54m61-107 92-53m-92 109 92-53m-92 109 92-53"/>
+<path fill="none" stroke="#ffbd66" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M510 267V171m-34 34h68M264 624l40 23 51-29m408 6-40 23-51-29M472 765l41 24 42-24"/>
+</svg>
