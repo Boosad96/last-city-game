@@ -20,12 +20,20 @@ try {
   page.on('pageerror',error=>errors.push(error.message));
   const shot=name=>page.screenshot({path:'assets/screenshots/'+name+'.png',fullPage:true});
   await page.goto(base);
+  await page.getByRole('heading',{name:'How to play'}).waitFor();
+  await page.getByRole('button',{name:'Skip'}).click();
+  await page.waitForFunction(()=>localStorage.getItem('last-city-intro')==='1');
+  await page.reload();
+  await page.getByRole('heading',{name:'The Blackout'}).waitFor();
   await page.waitForFunction(()=>document.getElementById('countdown').textContent!=='--:--:--');
+  assert.equal(await page.locator('dialog[open]').getByRole('heading',{name:'How to play'}).count(),0);
   await shot('opening');
   for(const width of [320,390,768]){
     const mobile=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     await mobile.addInitScript(()=>{Date.now=()=>Date.UTC(2026,11,2,16);});
     await mobile.goto(base);
+    await mobile.getByRole('heading',{name:'How to play'}).waitFor();
+    await mobile.getByRole('button',{name:'Skip'}).click();
     await mobile.getByRole('heading',{name:'The Blackout'}).waitFor();
     await mobile.waitForFunction(()=>document.getElementById('countdown').textContent!=='--:--:--');
     assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -52,6 +60,7 @@ try {
   await page.locator('#finish').click();
   await page.getByRole('button',{name:'Submit daily result'}).click();
   await page.getByRole('heading',{name:'Mission complete'}).waitFor();
+  await page.getByText('#1 · local-preview').waitFor();
   await shot('mission-completion');
   await page.getByRole('button',{name:'Share result'}).click();
   await page.getByText('Result ready to share.').waitFor();
@@ -60,6 +69,7 @@ try {
   assert.doesNotMatch(clipboard,/Water Works|Substation/);
   await page.getByRole('button',{name:'Rankings'}).click();
   await page.getByText('1 ranked plan in this installation.').waitFor();
+  await page.getByRole('listitem').filter({hasText:'local-preview'}).getByText('YOU').waitFor();
   await shot('leaderboard');
   await page.getByRole('button',{name:'Close'}).click();
   await page.getByRole('button',{name:'Challenges'}).click();

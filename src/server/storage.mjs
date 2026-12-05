@@ -22,6 +22,15 @@ export function memoryStore() {
     },
     range:async(key,limit)=>rows(key).slice(0,limit),count:async key=>rows(key).length,
     rank:async(key,member)=>rows(key).findIndex(row=>row.member===member) < 0 ? null : rows(key).findIndex(row=>row.member===member),
+    async rekey(key, from, to) {
+      if (!from || !to || from===to) return false;
+      const board=boards.get(key);
+      if (!board || !board.has(from)) return false;
+      if (board.has(to)) { board.delete(from); return false; }
+      board.set(to, board.get(from));
+      board.delete(from);
+      return true;
+    },
     atomic(keys,fn) {
       const run=pending.then(async()=>{
         const operations=[];
@@ -53,6 +62,18 @@ export function redisStore(redis) {
     range:(key,limit)=>redis.zRange(key,0,limit-1,{by:'rank'}),
     count:key=>redis.zCard(key),
     rank:(key,member)=>redis.zRank(key,member),
+    async rekey(key, from, to) {
+      if (!from || !to || from===to) return false;
+      if ((await redis.zRank(key, to)) != null) {
+        if ((await redis.zRank(key, from)) != null) await redis.zRem(key, [from]);
+        return false;
+      }
+      const score=await redis.zScore(key, from);
+      if (score==null) return false;
+      await redis.zAdd(key, {score, member:to});
+      await redis.zRem(key, [from]);
+      return true;
+    },
     async atomic(keys,fn) {
       for(let attempt=0;attempt<4;attempt++) {
         const txn=await redis.watch(...keys);

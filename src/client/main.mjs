@@ -140,6 +140,21 @@ function show(title,body,label='OPERATIONS') {
   dialog.innerHTML=`<div class="dialog-top"><div><span class="eyebrow">${label}</span><h2 id="dialog-title">${title}</h2></div><button class="close" aria-label="Close" data-close>×</button></div>${body}<div class="dialog-notice" role="status" aria-live="polite"></div>`;
   if(!dialog.open)dialog.showModal();
 }
+let introOpen=false;
+function maybeIntro() {
+  let seen=false;
+  try { seen=localStorage.getItem('last-city-intro')==='1'; } catch { return; }
+  if(seen||introOpen)return;
+  introOpen=true;
+  show('How to play',`<ol class="howto"><li>Bring essential services back online without exceeding the energy reserve.</li><li>Select a building on the map or the list, then restore it or take it offline.</li><li>The survival score is how close your plan is to the best legal recovery. Commit one ranked plan per UTC day.</li></ol><div class="dialog-actions"><button class="primary" data-close>Skip</button></div>`,'HOW TO PLAY');
+}
+function rememberIntro() {
+  if(!introOpen)return;
+  introOpen=false;
+  try { localStorage.setItem('last-city-intro','1'); } catch {}
+  event('tutorial');
+}
+dialog.addEventListener('close',rememberIntro);
 function setMission(mission,mode) {
   state.mode=mode;
   state.mission=mission;
@@ -175,7 +190,8 @@ async function resultDialog(entry) {
   const daily=state.mode==='daily'&&state.signedIn&&!!state.completed;
   const board=daily?await api('leaderboard?day='+state.mission.day).catch(()=>null):null;
   const rank=result.score>=95?'Master Planner':result.score>=80?'Grid Architect':result.score>=60?'City Coordinator':'First Responder';
-  const stats=[['Population protected',fmt(result.population)],['Services restored',result.restored+'/10'],['Energy used',result.used+'/'+state.mission.budget],['Residents per energy',fmt(result.efficiency)],['Grid bonus','+'+result.bonus],['Personal best',profile.best?profile.best+'%':'—'],['Daily streak',profile.streak+' days'],['Daily rank',board?.rank?'#'+board.rank:'—']];
+  const listed=board?.rank&&board.name?` · ${esc(board.name)}`:'';
+  const stats=[['Population protected',fmt(result.population)],['Services restored',result.restored+'/10'],['Energy used',result.used+'/'+state.mission.budget],['Residents per energy',fmt(result.efficiency)],['Grid bonus','+'+result.bonus],['Personal best',profile.best?profile.best+'%':'—'],['Daily streak',profile.streak+' days'],['Daily rank',board?.rank?'#'+board.rank+listed:'—']];
   if(board?.percentile!=null)stats.push(['Percentile',board.percentile+'th']);
   show('Mission complete',`<div class="result-card"><span>${esc(state.mission.title.toUpperCase())}</span><strong>${result.score}<small>%</small></strong><div>CITY SURVIVAL SCORE · ${rank.toUpperCase()}</div></div><div class="result-stats">${stats.map(([name,value])=>`<div><span>${name}</span><b>${value}</b></div>`).join('')}</div>${profile.badges.length?`<p class="badges">${profile.badges.map(b=>`<span>${esc(b)}</span>`).join('')}</p>`:''}<div class="dialog-actions"><button class="secondary" data-mode="leaderboard">${icons.trophy} Rankings</button><button class="primary" data-share-result="${result.score}">${icons.link} Share result</button></div>`,daily?'RANKED RESULT':'UNRANKED RESULT');
 }
@@ -184,7 +200,7 @@ async function leaderboard() {
   try {
     const board=await api('leaderboard?day='+(state.mode==='archive'?state.mission.day:state.daily.day));
     if(!dialog.open)return;
-    show('Community leaderboard',board.rows.length?`<p>${board.total} ranked ${board.total===1?'plan':'plans'} in this installation.</p><ol class="standings">${board.rows.map(row=>`<li><span>${row.rank}</span><b>${esc(row.name)}</b><strong>${row.score}%</strong></li>`).join('')}</ol>`:'<div class="empty-state">No ranked plans have been submitted for this crisis.</div>','RANKINGS');
+    show('Community leaderboard',board.rows.length?`<p>${board.total} ranked ${board.total===1?'plan':'plans'} in this installation.</p><ol class="standings">${board.rows.map(row=>`<li class="${row.you?'you':''}"><span>${row.rank}</span><b>${esc(row.name)}${row.you?' <em>YOU</em>':''}</b><strong>${row.score}%</strong></li>`).join('')}</ol>`:'<div class="empty-state">No ranked plans have been submitted for this crisis.</div>','RANKINGS');
   } catch(error) {if(dialog.open)show('Community leaderboard',`<p>${esc(error.message)}</p>`,'RANKINGS');}
 }
 const optionList=(id,label,items)=>`<label>${label}<select name="${id}">${items.map(([value,name])=>`<option value="${value}">${esc(name)}</option>`).join('')}</select></label>`;
@@ -245,7 +261,7 @@ dialog.addEventListener('click',async e=>{
   if(!button)return;
   const data=button.dataset;
   try {
-    if('close' in data)dialog.close();
+    if('close' in data){rememberIntro();dialog.close();}
     if('confirm' in data)await submit();
     if(data.mode)mode(data.mode);
     if(data.season)setMission(validatedMission(missionFor(Number(data.season))),'practice');
@@ -291,6 +307,7 @@ async function load(shared=true) {
     else render();
     tick();
     event('open');event(Date.now()-sessionStart>1500?'load-slow':'load-fast');
+    maybeIntro();
   } catch(error) {
     state.ready=true;state.signedIn=false;render();notice(error.message);event('error');
   }

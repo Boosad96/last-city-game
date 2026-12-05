@@ -22,6 +22,7 @@ export function router(store, platform, clock) {
       const url=new URL(req.url,'http://localhost');
       const path=url.pathname;
       const user=platform.user();
+      const username=platform.username?.();
       const cap={'/api/submit':16,'/api/challenge':20,'/api/event':45,'/api/vote':8}[path];
       if(user && req.method==='POST' && cap && !await store.limit(`limit:${user}:${path}:${Math.floor(Date.now()/60000)}`,cap)) {
         throw failure(429,'Too many requests. Try again in one minute.');
@@ -32,8 +33,8 @@ export function router(store, platform, clock) {
         const pinned=await platform.pinnedDay?.();
         value.pinnedArchive=value.archive.findIndex(mission=>mission.day===pinned);
       }
-      else if (path==='/api/leaderboard' && req.method==='GET') value=await service.leaderboard(user,url.searchParams.has('day')?Number(url.searchParams.get('day')):undefined);
-      else if (path==='/api/submit' && req.method==='POST') value=await service.submit(user,await body(req));
+      else if (path==='/api/leaderboard' && req.method==='GET') value=await service.leaderboard(user,url.searchParams.has('day')?Number(url.searchParams.get('day')):undefined,username);
+      else if (path==='/api/submit' && req.method==='POST') value=await service.submit(user,await body(req),username);
       else if (path==='/api/event' && req.method==='POST') { await service.event(user,(await body(req))?.name); value={ok:true}; }
       else if (path==='/api/challenge' && req.method==='POST') value=await service.challenge(user,(await body(req))?.code);
       else if (path==='/api/vote' && req.method==='POST') value=await service.vote(user,(await body(req))?.theme);

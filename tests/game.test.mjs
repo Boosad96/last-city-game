@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DAY, dayIndex, deadline, missionFor, customMission, decodeChallenge } from '../src/shared/missions.mjs';
 import { simulate, solve, resultFor, validatedMission } from '../src/shared/simulation.mjs';
-import { createService, daily } from '../src/server/service.mjs';
+import { createService, daily, plannerAlias } from '../src/server/service.mjs';
 import { memoryStore, redisStore } from '../src/server/storage.mjs';
+import { router } from '../src/server/http.mjs';
 import { parseAppConfig } from '../node_modules/@devvit/shared-types/schemas/config-file.v1.js';
 import { readFileSync } from 'node:fs';
 
@@ -159,6 +160,46 @@ test('Redis adapter retries watched conflicts and reads via the normal SDK clien
   assert.equal(attempt,2);
   assert.equal(await store.atomic(['a'],tx=>tx.read('a')),'old');
   assert.equal(unwatched,1);
+});
+
+async function call(handler, method, path, payload) {
+  const req={method,url:path,headers:{'content-type':'application/json'},async*[Symbol.asyncIterator](){if(payload!==undefined)yield JSON.stringify(payload);}};
+  let status,body;
+  await handler(req,{writeHead(code){status=code;},end(value){body=JSON.parse(value);}});
+  return {status,body};
+}
+
+test('a submitted score is listed under the Reddit username, including for other viewers',async()=>{
+  const store=memoryStore();
+  const handler=router(store,{user:()=>'t2_drmabry',username:()=>'drmabry',isModerator:async()=>false},()=>epoch);
+  const mission=daily(0);
+  const posted=await call(handler,'POST','/api/submit',{id:mission.id,seed:mission.seed,actions:[0,1,2]});
+  assert.equal(posted.status,200);
+  const board=await call(handler,'GET','/api/leaderboard');
+  assert.equal(board.status,200);
+  assert.equal(board.body.rows.length,1);
+  assert.equal(board.body.rows[0].name,'drmabry');
+  assert.equal(board.body.rows[0].you,true);
+  assert.equal(board.body.rows[0].score,posted.body.result.score);
+  const outsider=router(store,{user:()=>'t2_other',username:()=>'other',isModerator:async()=>false},()=>epoch);
+  const seen=await call(outsider,'GET','/api/leaderboard');
+  assert.equal(seen.body.rows[0].name,'drmabry');
+  assert.equal(seen.body.rows[0].you,false);
+  assert.equal(seen.body.rows[0].score,posted.body.result.score);
+});
+
+test('a legacy pseudonym row is claimed when that player opens the leaderboard',async()=>{
+  const store=memoryStore();
+  const mission=daily(0);
+  const merit=resultFor(mission,[0,1,2]).merit;
+  await store.atomic(['seed'],async tx=>{tx.add('board:0',-merit,plannerAlias('t2_drmabry'));});
+  const service=createService(store,()=>epoch);
+  const board=await service.leaderboard('t2_drmabry',undefined,'drmabry');
+  assert.equal(board.rows.length,1);
+  assert.equal(board.rows[0].name,'drmabry');
+  assert.equal(board.rows[0].you,true);
+  assert.equal(board.rows[0].score,resultFor(mission,[0,1,2]).score);
+  assert.equal(await store.rank('board:0',plannerAlias('t2_drmabry')),null);
 });
 
 test('deduplicated analytics distinguish new, returning and D1 cohorts',async()=>{

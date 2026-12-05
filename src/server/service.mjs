@@ -17,7 +17,23 @@ export function daily(day) {
   }
   return cache.get(day);
 }
-const pilot = (id) => 'Planner ' + createHash('sha256').update(id).digest('hex').slice(0,16).toUpperCase();
+export const plannerAlias = (id) => 'Planner ' + createHash('sha256').update(String(id)).digest('hex').slice(0,16).toUpperCase();
+export function cleanUsername(name) {
+  if (typeof name !== 'string') return '';
+  const value = name.trim().replace(/^u\//i, '');
+  return /^[A-Za-z0-9_-]{3,32}$/.test(value) ? value : '';
+}
+function rowName(member, stored) {
+  if (stored) return stored;
+  if (typeof member === 'string' && member.startsWith('t2_')) return plannerAlias(member);
+  return member;
+}
+async function claim(store, key, user, username) {
+  if (!user) return;
+  const name = cleanUsername(username);
+  if (name) await store.write('nm:'+user, name, 365*86400);
+  await store.rekey(key, plannerAlias(user), user);
+}
 const json = (value,fallback) => value ? JSON.parse(value) : fallback;
 const statsKey = (day,event) => `stats:${day}:${event}`;
 const eventNames = new Set(['open','first-interaction','tutorial','start','challenge','share','error','load-fast','load-slow','session-short','session-long']);
@@ -51,7 +67,7 @@ export function createService(store, clock=Date.now) {
         completed:json(completed,null), signedIn:!!user, maintenance:json(config,{}).maintenance===true,
         weekly:json(weekly,null), featured:json(config,{}).featured||null, archive:Array.from({length:Math.min(day,30)},(_,i)=>daily(day-i-1)) };
     },
-    async submit(user, input) {
+    async submit(user, input, username) {
       if (!user) throw failure(401,'Sign in to Reddit for ranked play.');
       const now=clock(), day=dayIndex(now);
       if (!input || input.id !== 'daily-'+day || input.seed !== daily(day).seed) throw failure(409,'The daily crisis has rotated.');
@@ -62,27 +78,34 @@ export function createService(store, clock=Date.now) {
       } catch(error) { throw failure(400,error.message); }
       const resultKey=`r:${day}:${user}`, profileKey='p:'+user, boardKey='board:'+day;
       const ttl=Math.max(1,Math.ceil((deadline(day)+30*DAY-now)/1000));
+      const name=cleanUsername(username);
+      await claim(store, boardKey, user, username);
       return store.atomic([resultKey,profileKey,'config'],async tx=>{
         const existing=await tx.read(resultKey);
+        if (name) tx.write('nm:'+user, name, 365*86400);
         if (existing) return json(existing,null);
         if (json(await tx.read('config'),{}).maintenance) throw failure(503,'Ranked operations are paused.');
         const profile=advance(json(await tx.read(profileKey),defaultProfile),result,day);
         const entry={ result, actions:input.actions, profile };
         tx.write(resultKey,JSON.stringify(entry),ttl);
         tx.write(profileKey,JSON.stringify(profile),365*86400);
-        tx.add(boardKey,-result.merit,pilot(user),ttl);
+        tx.add(boardKey,-result.merit,user,ttl);
         tx.increment(statsKey(day,'complete'),maxAge);
         return entry;
       });
     },
-    async leaderboard(user, requested) {
+    async leaderboard(user, requested, username) {
       const today=dayIndex(clock());
       const day=requested===undefined?today:requested;
       if (!Number.isInteger(day)||day<0||day>today||day<today-30) throw failure(400,'That scoreboard is unavailable.');
       const key='board:'+day;
-      const [rows,total,rank]=await Promise.all([store.range(key,20),store.count(key),user?store.rank(key,pilot(user)):null]);
-      return { rows:rows.map(({member,score},i)=>({ name:member, score:Math.floor(-score*100/daily(day).ceiling), rank:i+1 })),
-        total, rank:rank==null?null:rank+1, percentile:total>=20&&rank!=null?Math.round(100*(total-rank-1)/(total-1)):null };
+      await claim(store, key, user, username);
+      const [rows,total,rank]=await Promise.all([store.range(key,20),store.count(key),user?store.rank(key,user):null]);
+      const names=await Promise.all(rows.map(row=>store.read('nm:'+row.member)));
+      const viewer=cleanUsername(username);
+      return { rows:rows.map(({member,score},i)=>({ name:rowName(member,names[i]||''), score:Math.floor(-score*100/daily(day).ceiling), rank:i+1, you:user!=null&&member===user })),
+        total, rank:rank==null?null:rank+1, percentile:total>=20&&rank!=null?Math.round(100*(total-rank-1)/(total-1)):null,
+        name:viewer||(user?rowName(user,''):null) };
     },
     async event(user, name) {
       if (!eventNames.has(name)) throw failure(400,'Unknown event.');
