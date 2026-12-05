@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node src/server/local.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "test": "node --test --experimental-test-isolation=none tests/*.test.mjs",
     "playtest": "devvit playtest",
     "test:devvit": "vitest run tests/devvit.integration.test.js",
     "test:browser": "node scripts/browser-check.mjs"

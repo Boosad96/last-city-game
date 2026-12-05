@@ -7,6 +7,7 @@ import { daily, failure } from './service.mjs';
 const store=redisStore(redis);
 const handler=router(store,{
   user:()=>context.userId,
+  username:()=>context.username,
   internal:true,
   async pinnedDay() {
     const postId=context.postId;

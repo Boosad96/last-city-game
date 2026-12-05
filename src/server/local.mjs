@@ -4,7 +4,7 @@ import { router } from './http.mjs';
 import { memoryStore } from './storage.mjs';
 
 const previewClock=process.env.LAST_CITY_FIXTURE_CLOCK==='true'?()=>Date.UTC(2026,11,2,16):Date.now;
-const serve=router(memoryStore(),{user:()=> 'local-preview',isModerator:async()=>true},previewClock);
+const serve=router(memoryStore(),{user:()=>'local-preview',username:()=>'local-preview',isModerator:async()=>true},previewClock);
 const root=new URL('../',import.meta.url);
 const types={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml'};
 createServer(async(req,res)=>{
